@@ -44,8 +44,8 @@ export function Navbar() {
   return (
     <header className="fixed top-0 inset-x-0 z-40 px-4 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
       <div
-        className={`pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full px-4 sm:px-5 pt-3 pb-2.5 transition-all duration-300 ${
-          scrolled ? 'glass-nav-pill' : 'bg-[#080e22]/75 border border-white/10'
+        className={`pointer-events-auto nav-gradient-ring relative mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full px-4 sm:px-5 py-2.5 transition-all duration-300 ${
+          scrolled ? 'glass-nav-pill' : 'bg-[#080e22]/78 border border-white/10'
         }`}
       >
         {/* Left: IS Logo with small crown */}

@@ -89,3 +89,27 @@ test('easeOutCubic stays bounded between 0 and 1', () => {
   assert.equal(easeOutCubic(2), 1);
   assert.equal(easeOutCubic(0.5) > 0.8, true);
 });
+
+test('computeCameraState choreographs portal expansion and mood smoothly', async () => {
+  const { computeCameraState } = await import('./portfolioLogic');
+  const start = computeCameraState(0, 0, 0);
+  assert.equal(start.heroOpacity, 1);
+  assert.equal(start.portalExpand, 0);
+  assert.equal(start.moodMix, 0);
+
+  const midPortal = computeCameraState(0.055, 0.5, -0.5);
+  assert.equal(midPortal.portalExpand > 0.5, true);
+  assert.equal(midPortal.camZ < start.camZ, true);
+  assert.equal(midPortal.heroOpacity < 1, true);
+
+  const pastHero = computeCameraState(0.12, 0, 0);
+  assert.equal(pastHero.heroOpacity, 0);
+  assert.equal(pastHero.portalExpand, 1);
+
+  const finale = computeCameraState(1, 0, 0);
+  assert.equal(finale.heroOpacity, 0);
+  assert.equal(finale.portalExpand, 1);
+  assert.equal(finale.moodMix, 1);
+  assert.equal(finale.cityOpacity <= 0.2, true);
+});
+

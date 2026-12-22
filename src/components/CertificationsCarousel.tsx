@@ -1,14 +1,26 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Award, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CERTIFICATIONS } from '../data.js';
 import { circularOffset, wrapIndex } from '../utils/portfolioLogic';
 
 export function CertificationsCarousel() {
   const [active, setActive] = useState(0);
+  const dragStartRef = useRef<number | null>(null);
   const total = CERTIFICATIONS.length;
 
   const prev = () => setActive((i) => wrapIndex(i - 1, total));
   const next = () => setActive((i) => wrapIndex(i + 1, total));
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragStartRef.current = e.clientX;
+  };
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartRef.current === null) return;
+    const dx = e.clientX - dragStartRef.current;
+    if (dx < -45) next();
+    else if (dx > 45) prev();
+    dragStartRef.current = null;
+  };
 
   return (
     <section
@@ -16,15 +28,23 @@ export function CertificationsCarousel() {
       className="relative z-10 py-24 px-4 sm:px-6 lg:px-8 scroll-mt-24 overflow-x-clip"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="reveal-heading text-center mb-12">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        <div className="reveal-heading text-center mb-12 space-y-2.5">
+          <p className="font-mono-code text-xs uppercase tracking-[0.26em] text-sky-300/85">
+            06 &mdash; Credentials
+          </p>
+          <h2 className="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight">
             <span className="text-gradient-blue">Certifications</span>
           </h2>
         </div>
 
-        {/* Rotating 3D Stage */}
+        {/* Rotating Draggable 3D Stage */}
         <div
-          className="relative mx-auto flex h-[300px] sm:h-[320px] items-center justify-center perspective-1200"
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerLeave={() => {
+            dragStartRef.current = null;
+          }}
+          className="relative mx-auto flex h-[300px] sm:h-[325px] items-center justify-center perspective-1200 select-none cursor-grab active:cursor-grabbing"
           role="region"
           aria-roledescription="carousel"
           aria-label="Certifications carousel"
@@ -33,20 +53,20 @@ export function CertificationsCarousel() {
             const offset = circularOffset(idx, active, total);
             const absOffset = Math.abs(offset);
             const isActive = offset === 0;
-            const translateX = offset * 240;
-            const translateZ = -absOffset * 130;
+            const translateX = offset * 285;
+            const translateZ = -absOffset * 140;
             const rotateY = offset * -24;
-            const scale = isActive ? 1 : absOffset === 1 ? 0.86 : 0.72;
-            const opacity = absOffset > 2 ? 0 : isActive ? 1 : absOffset === 1 ? 0.72 : 0.32;
+            const scale = isActive ? 1 : absOffset === 1 ? 0.84 : 0.7;
+            const opacity = absOffset > 2 ? 0 : isActive ? 1 : absOffset === 1 ? 0.68 : 0.28;
 
             const accentBorder =
               cert.accent === 'orange'
-                ? 'border-orange-400/55 shadow-[0_0_40px_-14px_rgba(249,115,22,0.55)]'
+                ? 'border-orange-400/55 shadow-[0_0_44px_-12px_rgba(249,115,22,0.58)]'
                 : cert.accent === 'amber'
-                  ? 'border-amber-400/55 shadow-[0_0_40px_-14px_rgba(251,191,36,0.5)]'
+                  ? 'border-amber-400/55 shadow-[0_0_44px_-12px_rgba(251,191,36,0.52)]'
                   : cert.accent === 'violet'
-                    ? 'border-violet-400/55 shadow-[0_0_40px_-14px_rgba(139,92,246,0.55)]'
-                    : 'border-sky-400/55 shadow-[0_0_40px_-14px_rgba(56,189,248,0.55)]';
+                    ? 'border-violet-400/55 shadow-[0_0_44px_-12px_rgba(139,92,246,0.58)]'
+                    : 'border-sky-400/55 shadow-[0_0_44px_-12px_rgba(56,189,248,0.58)]';
 
             return (
               <button
@@ -55,11 +75,13 @@ export function CertificationsCarousel() {
                 onClick={() => setActive(idx)}
                 aria-label={`${cert.title} – ${cert.issuer}, ${cert.date}`}
                 aria-pressed={isActive}
-                className={`absolute w-[280px] sm:w-[340px] glass-panel rounded-3xl p-7 text-left transition-all duration-500 ease-out cursor-pointer preserve-3d ${
-                  isActive ? accentBorder : 'border-white/12 hover:border-white/30'
+                className={`absolute left-1/2 top-1/2 w-[280px] sm:w-[345px] glass-panel rounded-3xl p-7 text-left transition-all duration-500 ease-out cursor-pointer preserve-3d overflow-hidden ${
+                  isActive ? `${accentBorder} !bg-[#0a122a]` : 'border-white/12 hover:border-white/30'
                 }`}
                 style={{
-                  transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                  position: 'absolute',
+                  background: isActive ? 'linear-gradient(155deg, rgba(16, 28, 60, 0.98) 0%, rgba(8, 13, 30, 0.99) 100%)' : undefined,
+                  transform: `translate(-50%, -50%) translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
                   opacity,
                   zIndex: 10 - absOffset,
                   pointerEvents: absOffset > 2 ? 'none' : 'auto',
@@ -121,7 +143,7 @@ export function CertificationsCarousel() {
           </button>
         </div>
 
-        {/* Accessible full list grid (cleanly visible below on mobile/narrow) */}
+        {/* Accessible index strip */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {CERTIFICATIONS.map((cert, idx) => (
             <button

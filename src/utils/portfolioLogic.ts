@@ -143,3 +143,78 @@ export function easeOutCubic(t: number): number {
   const x = clamp(t, 0, 1);
   return 1 - Math.pow(1 - x, 3);
 }
+
+export interface CameraChoreography {
+  camX: number;
+  camY: number;
+  camZ: number;
+  lookX: number;
+  lookY: number;
+  lookZ: number;
+  portalExpand: number;
+  heroOpacity: number;
+  cityOpacity: number;
+  skylineLift: number;
+  moodMix: number; // 0 = blue/orange hero, 0.5 = violet/blue workspace & galaxy, 1 = calm objective/contact
+}
+
+/**
+ * Computes scroll-choreographed camera coordinates, portal transition expansion,
+ * and lighting mood across the NEON NEXUS chapters.
+ */
+export function computeCameraState(
+  scrollProgress: number,
+  pointerX = 0,
+  pointerY = 0
+): CameraChoreography {
+  const s = clamp(scrollProgress, 0, 1);
+  const px = clamp(pointerX, -1, 1);
+  const py = clamp(pointerY, -1, 1);
+
+  // Portal expands rapidly through the Hero -> Workspace doorway (0.0 -> 0.11)
+  // so it never lingers behind the Professional Summary or Skills Galaxy.
+  const portalT = clamp(s / 0.11, 0, 1);
+  const portalExpand = easeOutCubic(portalT);
+  const heroOpacity = clamp(1 - s * 10.5, 0, 1);
+
+  // Smooth multi-chapter camera path:
+  // Hero (s=0) -> Dive through portal (0.15) -> Workspace angle (0.3) ->
+  // Galaxy pull-back (0.48) -> Projects gallery (0.65) -> Timeline & calm finale (0.85..1.0)
+  const camX =
+    px * 0.45 +
+    Math.sin(s * Math.PI * 2) * 0.72 -
+    Math.sin(s * Math.PI) * 0.25;
+  const camY =
+    0.35 -
+    py * 0.24 -
+    s * 1.4 +
+    Math.sin(s * Math.PI * 1.5) * 0.42;
+  const camZ =
+    9.4 -
+    Math.sin(clamp(s * 2.2, 0, 1) * Math.PI) * 1.85 -
+    Math.sin(clamp((s - 0.35) * 1.6, 0, 1) * Math.PI) * 0.65;
+
+  const lookX = px * 0.22 + Math.sin(s * Math.PI * 2) * 0.28;
+  const lookY = -s * 0.9;
+  const lookZ = -1.6;
+
+  // Mood transitions smoothly from vibrant nexus into calmer final sections
+  const moodMix = clamp((s - 0.25) / 0.75, 0, 1);
+  const cityOpacity = clamp(0.36 - s * 0.2, 0.14, 0.36);
+  const skylineLift = -1.1 + s * 1.65;
+
+  return {
+    camX: Number(camX.toFixed(4)),
+    camY: Number(camY.toFixed(4)),
+    camZ: Number(camZ.toFixed(4)),
+    lookX: Number(lookX.toFixed(4)),
+    lookY: Number(lookY.toFixed(4)),
+    lookZ: Number(lookZ.toFixed(4)),
+    portalExpand: Number(portalExpand.toFixed(4)),
+    heroOpacity: Number(heroOpacity.toFixed(4)),
+    cityOpacity: Number(cityOpacity.toFixed(4)),
+    skylineLift: Number(skylineLift.toFixed(4)),
+    moodMix: Number(moodMix.toFixed(4)),
+  };
+}
+

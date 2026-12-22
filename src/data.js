@@ -27,7 +27,8 @@ export const PROFILE = {
   location: 'Shahjahanpur, Uttar Pradesh, India',
   linkedIn: 'https://linkedin.com/in/ishlok-shukla-803803411',
   gitHub: 'https://github.com/ishlokshukla951-source',
-  resumePath: '/resume.pdf',
+  resumePath: '/assets/aistudio/ISHLOK_RESUME_951_fa763137.pdf',
+  resumeFileName: 'Ishlok_Shukla_Resume.pdf',
   summaryShort:
     'First-year B.Tech Computer Science and Engineering student at Invertis University with a strong interest in Full-Stack Development and Software Engineering. Building foundations in Java, Python, DSA, and Web Development.',
   summaryFull:
